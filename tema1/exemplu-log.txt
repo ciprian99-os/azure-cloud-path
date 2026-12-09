@@ -1,0 +1,27 @@
+=======2026-12-09_16-35=======
+nginx: OK
+cron: OK
+port 80: OK
+internet: OK
+DNS: OK
+Disc: /dev/sdd       1007G  1.6G  955G   1% /
+Procese: 42
+Rezultat: 0
+=======2026-12-09_16-40=======
+nginx: FAIL
+cron: OK
+port 80: FAIL
+internet: OK
+DNS: OK
+Disc: /dev/sdd       1007G  1.6G  955G   1% /
+Procese: 32
+Rezultat: 1
+=======2026-12-09_16-45=======
+nginx: OK
+cron: OK
+port 80: OK
+internet: OK
+DNS: OK
+Disc: /dev/sdd       1007G  1.6G  955G   1% /
+Procese: 41
+Rezultat: 0

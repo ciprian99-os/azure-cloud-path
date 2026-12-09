@@ -1,30 +1,96 @@
-﻿
-# Tema 1: healthcheck.sh
+﻿# Linux Health Check Script
 
-## Scop
+A simple Bash script that monitors basic Linux system services, network connectivity, DNS resolution, disk usage, and running processes.
 
-Un script Bash care verifică 5 lucruri pe sistem și scrie rezultatul într-un fișier de log, cu data și ora. Fiecare verificare afișează `OK` sau `FAIL`.
+## Features
 
-## Cerințe
+The script checks:
 
-Scriptul `~/healthcheck.sh` verifică:
+- **Nginx** – verifies if the nginx service is running.
+- **Cron** – verifies if the cron service is running.
+- **Port 80** – checks if port 80 is listening.
+- **Internet connectivity** – tests connectivity using ping to `8.8.8.8`.
+- **DNS resolution** – verifies DNS functionality using `nslookup google.com`.
+- **Disk usage** – displays filesystem usage for the root partition (`/`).
+- **Running processes** – counts the number of running processes.
 
-1. serviciul **nginx** rulează
-2. serviciul **cron** rulează
-3. **portul 80** ascultă
-4. ai **acces la internet** (ping către `8.8.8.8`)
-5. **DNS-ul** funcționează (`nslookup google.com`)
+Each check returns `OK` or `FAIL`.
 
-La finalul fiecărei rulări adaugă și:
+Results are appended to `healthcheck.log`, together with the date and time of execution.
 
-- spațiul pe disc (partiția `/`)
-- numărul de procese
+## Requirements
 
-## Formatul log-ului
+- Linux operating system
+- Bash
+- systemd
+- `iproute2` (`ss`)
+- `iputils-ping`
+- `dnsutils` (`nslookup`)
+- `cron`
 
-Fiecare rulare adaugă un bloc în `~/healthcheck.log`:
+## Installation
 
+Clone the repository:
+
+```bash
+git clone <repository-url>
+cd <repository-folder>
 ```
+
+Make the script executable:
+
+```bash
+chmod +x healthcheck.sh
+```
+
+## Usage
+
+Run the script manually:
+
+```bash
+./healthcheck.sh
+```
+
+The results will be saved in:
+
+```bash
+~/healthcheck.log
+```
+
+To view the log:
+
+```bash
+cat ~/healthcheck.log
+```
+
+## Automated Execution (Cron)
+
+To execute the script automatically every 5 minutes:
+
+```bash
+crontab -e
+```
+
+Add the following entry (replace the path with the actual script location):
+
+```bash
+*/5 * * * * /path/to/healthcheck.sh
+```
+
+To remove the scheduled job:
+
+```bash
+crontab -r
+```
+
+## Exit Codes
+
+- `0` – All checks passed.
+- `1` – At least one check failed.
+
+## Example Output
+
+```text
 === 2026-12-09 14:30 ===
 nginx: OK
 cron: OK
@@ -35,49 +101,11 @@ Disc: /dev/sdd 1007G 1.6G 955G 1% /
 Procese: 39
 ```
 
-Textul îl poți schimba, dar fiecare linie spune clar **ce** a fost verificat și **rezultatul**.
+## Project Structure
 
-## Reguli
-
-- prima linie a scriptului este `#!/bin/bash` (verifici cu `head -1`)
-- în log se adaugă cu `>>`, nu cu `>`
-- fiecare mesaj stă într-o **singură pereche de ghilimele**
-- fiecare verificare folosește `if / else / fi`
-- scriptul nu afișează pe ecran erori inutile (`> /dev/null 2>&1`)
-
-## Comenzi utile
-
-Încearcă-le întâi singure în terminal și vezi codul de ieșire cu `echo $?`:
-
-```bash
-systemctl is-active --quiet nginx
-ss -tuln | grep -q ":80 "
-ping -c 1 -W 2 8.8.8.8 > /dev/null 2>&1
-nslookup google.com > /dev/null 2>&1
+```text
+.
+├── healthcheck.sh
+├── healthcheck.log
+└── README.md
 ```
-
-- `grep -q` nu afișează nimic, doar returnează un cod (0 dacă a găsit)
-- `-c 1` trimite un singur pachet, `-W 2` așteaptă maxim 2 secunde
-
-## Cum se testează
-
-1. **Totul pornit:** toate liniile sunt `OK`.
-2. **nginx oprit** (`sudo systemctl stop nginx`): `nginx` și `port 80` devin `FAIL`, restul rămân `OK`. Repornește-l la final.
-3. **Rulat de 3 ori:** în log apar 3 blocuri, nu doar ultimul.
-
-## Partea 2: cron
-
-1. Programează scriptul să ruleze **la fiecare 5 minute** (indiciu: `*/5` în câmpul minutelor).
-2. Folosește calea completă a scriptului și adaugă linia în crontab fără editor.
-3. Așteaptă 10-15 minute și verifică `cat ~/healthcheck.log`.
-4. **Oprește testul** cu `crontab -r`.
-
-## Bonus
-
-Dacă **cel puțin o verificare a eșuat**, scriptul se termină cu `exit 1`, iar dacă toate au trecut, cu `exit 0`. (Indiciu: o variabilă pe care o schimbi când ceva eșuează.)
-
-## De predat
-
-- [ ] `healthcheck.sh` în acest folder
-- [ ] conținutul lui `healthcheck.log` după testele 1-3
-- [ ] README completat cu: ce face scriptul, cum se rulează, ce verifică
